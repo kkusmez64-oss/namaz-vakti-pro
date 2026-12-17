@@ -1,0 +1,1548 @@
+```html
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Namaz Vakti Pro</title>
+  <style>
+    :root, html[data-theme="dark"] {
+      --bg: #071f1b;
+      --bg-grad: radial-gradient(circle at 50% 0%, #104038 0%, #0b2b26 46%, #051815 100%);
+      --card: rgba(16, 62, 54, 0.72);
+      --card-solid: #0f3a32;
+      --header-bg: rgba(7, 31, 27, 0.94);
+      --nav-bg: rgba(5, 24, 21, 0.98);
+      --input-bg: rgba(5, 24, 21, 0.85);
+      --border: rgba(245, 158, 11, 0.24);
+      --border-strong: rgba(245, 158, 11, 0.48);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.16);
+      --gold: #f59e0b;
+      --gold-light: #fcd34d;
+      --gold-bg: rgba(245, 158, 11, 0.16);
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f7f5;
+      --bg-grad: linear-gradient(180deg, #e2f2ec 0%, #f1f7f5 50%, #eaf3f0 100%);
+      --card: #ffffff;
+      --card-solid: #ffffff;
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --nav-bg: rgba(255, 255, 255, 0.98);
+      --input-bg: #f1f5f9;
+      --border: rgba(11, 43, 38, 0.12);
+      --border-strong: rgba(217, 119, 6, 0.42);
+      --text: #0b2b26;
+      --text-soft: #334155;
+      --muted: #64748b;
+      --emerald: #059669;
+      --emerald-bg: rgba(5, 150, 105, 0.12);
+      --gold: #d97706;
+      --gold-light: #b45309;
+      --gold-bg: rgba(217, 119, 6, 0.12);
+      --shadow: 0 8px 20px rgba(11, 43, 38, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #0b2b26);
+      border: 1px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      color: #fcd34d; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; white-space: nowrap; }
+    .brand-title span { color: var(--gold); }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .loc-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--gold-bg); border: 1px solid var(--border-strong);
+      color: var(--text); padding: 6px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; cursor: pointer; max-width: 160px;
+    }
+    .loc-pill span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--gold); flex-shrink: 0;
+    }
+
+    /* MAIN & PANELS */
+    .main-content { flex: 1; padding: 14px 14px 96px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* VAKİTLER */
+    .hero-card {
+      background: linear-gradient(145deg, #0f4c41 0%, #0b2b26 70%, #061d19 100%);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: 24px;
+      padding: 18px 16px;
+      color: #f8fafc;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .hero-city { font-size: 13px; font-weight: 700; color: #fcd34d; }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(245, 158, 11, 0.32); color: #e2e8f0;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
+    .status-dot.live { background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+    .hero-next-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #a7f3d0; text-align: center; margin-top: 4px; }
+    .hero-next-name { font-size: 24px; font-weight: 800; text-align: center; color: #ffffff; }
+    .hero-countdown { font-size: 40px; font-weight: 800; text-align: center; letter-spacing: 0.04em; color: #fcd34d; margin: 4px 0 10px; }
+
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin-bottom: 10px; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #f59e0b); transition: width 0.3s ease; }
+
+    .hero-dates {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: #cbd5e1; border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 9px; flex-wrap: wrap; gap: 6px;
+    }
+
+    .reminder-bar {
+      width: 100%; margin-top: 12px; background: var(--card); border: 1px solid var(--border-strong);
+      border-radius: 16px; padding: 12px 14px; display: flex; align-items: center;
+      justify-content: space-between; cursor: pointer; box-shadow: var(--shadow); text-align: left;
+    }
+    .reminder-bar-left { display: flex; align-items: center; gap: 10px; }
+    .reminder-icon {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--gold-bg);
+      color: var(--gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .reminder-title { font-size: 13px; font-weight: 700; }
+    .reminder-sub { font-size: 11px; color: var(--muted); }
+
+    .reminder-panel {
+      display: none; margin-top: 8px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow);
+    }
+    .reminder-panel.open { display: block; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text-soft);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--gold); color: #0b2b26; border-color: var(--gold); font-weight: 800; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-primary {
+      flex: 1; border: none; border-radius: 12px; padding: 10px 12px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b2b26; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-secondary {
+      flex: 1; border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px 12px;
+      background: var(--input-bg); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 2px 8px; }
+    .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+    .prayer-list { display: flex; flex-direction: column; gap: 8px; }
+    .prayer-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; box-shadow: var(--shadow);
+    }
+    .prayer-item.is-next { border-color: var(--gold); background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), var(--card)); }
+    .prayer-left { display: flex; align-items: center; gap: 11px; }
+    .prayer-ico {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--input-bg);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .prayer-name { font-size: 15px; font-weight: 700; }
+    .prayer-sub { font-size: 11px; color: var(--muted); }
+    .prayer-right { display: flex; align-items: center; gap: 10px; }
+    .prayer-time { font-size: 19px; font-weight: 800; }
+    .bell-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--muted);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .bell-btn.enabled { background: var(--gold-bg); border-color: var(--gold); color: var(--gold); }
+
+    /* KIBLE */
+    .qibla-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+    .compass-outer {
+      width: 256px; height: 256px; border-radius: 50%; padding: 12px;
+      background: var(--card); border: 3px solid var(--border-strong); box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: center; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .compass-outer.aligned {
+      border-color: var(--emerald);
+      box-shadow: 0 0 34px rgba(16, 185, 129, 0.58), 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+    .compass-dial { width: 100%; height: 100%; transition: transform 0.12s linear; }
+    .qibla-status {
+      font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px;
+      background: var(--input-bg); border: 1px solid var(--border); color: var(--text-soft);
+    }
+    .qibla-status.aligned { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald); }
+    .metrics-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric-box { background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 9px 6px; }
+    .metric-label { font-size: 10px; text-transform: uppercase; color: var(--muted); }
+    .metric-val { font-size: 16px; font-weight: 800; color: var(--gold); margin-top: 2px; }
+    .qibla-control-box { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: left; }
+    .qibla-slider { width: 100%; accent-color: #f59e0b; margin: 8px 0 10px; cursor: pointer; }
+
+    /* KUR'AN */
+    .quran-resume-card {
+      width: 100%; text-align: left;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), var(--card));
+      border: 1px solid var(--gold); border-radius: 16px; padding: 12px 14px;
+      margin-bottom: 12px; display: none; align-items: center; justify-content: space-between;
+      cursor: pointer; box-shadow: var(--shadow);
+    }
+    .quran-search {
+      width: 100%; padding: 11px 13px; border-radius: 14px;
+      border: 1px solid var(--border-strong); background: var(--input-bg);
+      color: var(--text); font-size: 14px; margin-bottom: 12px; outline: none;
+    }
+    .surah-list { display: flex; flex-direction: column; gap: 8px; }
+    .surah-item {
+      width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px 14px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; cursor: pointer; box-shadow: var(--shadow);
+    }
+    .surah-num {
+      width: 36px; height: 36px; border-radius: 11px; background: var(--gold-bg);
+      border: 1px solid var(--border-strong); color: var(--gold); font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .surah-info { flex: 1; min-width: 0; }
+    .surah-tr { font-size: 15px; font-weight: 700; }
+    .surah-meta { font-size: 11px; color: var(--muted); }
+    .surah-ar { font-size: 18px; color: var(--gold); font-weight: 700; direction: rtl; flex-shrink: 0; }
+
+    .reader-topbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .reader-controls { display: flex; gap: 5px; }
+    .reader-btn {
+      border: 1px solid var(--border-strong); background: var(--card); color: var(--text);
+      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .reader-btn.active { background: var(--gold); color: #0b2b26; border-color: var(--gold); }
+    .reader-title-card {
+      text-align: center; background: linear-gradient(145deg, #0f4c41 0%, #0b2b26 70%, #061d19 100%);
+      border: 1px solid rgba(245, 158, 11, 0.42); border-radius: 20px; padding: 16px 14px;
+      margin-bottom: 12px; color: #f8fafc;
+    }
+    .ayah-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+    .ayah-badge { display: inline-block; font-size: 11px; font-weight: 800; color: var(--gold); background: var(--gold-bg); padding: 2px 9px; border-radius: 999px; margin-bottom: 8px; }
+    .ayah-ar { direction: rtl; text-align: right; font-size: 22px; line-height: 1.9; color: var(--gold-light); margin-bottom: 10px; }
+    .ayah-tr { line-height: 1.65; color: var(--text); }
+
+    /* ZİKİRMATİK */
+    .zikir-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .phrase-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .zikir-stage { position: relative; width: 236px; height: 236px; display: flex; align-items: center; justify-content: center; }
+    .zikir-ring-svg { position: absolute; inset: 0; width: 236px; height: 236px; transform: rotate(-90deg); pointer-events: none; }
+    .zikir-tap-btn {
+      width: 192px; height: 192px; border-radius: 50%; border: 2px solid var(--gold);
+      background: radial-gradient(circle at 35% 30%, #10b981, #0b2b26 78%);
+      color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); transition: transform 0.08s ease;
+    }
+    .zikir-tap-btn:active { transform: scale(0.95); }
+    .zikir-phrase-active { font-size: 13px; font-weight: 700; color: #fcd34d; margin-bottom: 4px; }
+    .zikir-count { font-size: 54px; font-weight: 800; line-height: 1; }
+    .zikir-target-txt { font-size: 12px; color: #d1fae5; margin-top: 6px; }
+
+    /* NOTLAR */
+    .note-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 12px; }
+    .note-card.highlight { border-color: var(--gold); background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), var(--card)); }
+    .note-tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; padding: 3px 9px; border-radius: 999px; background: var(--gold-bg); color: var(--gold); margin-bottom: 10px; }
+    .note-text { font-size: 16px; line-height: 1.6; font-weight: 500; }
+    .note-source { font-size: 12px; color: var(--muted); margin-top: 10px; font-weight: 600; }
+
+    /* BOTTOM NAV (5 TABS) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 520px; z-index: 40;
+      background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 6px 2px; border-radius: 12px; font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--gold); background: var(--gold-bg); }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px);
+      align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 520px; background: var(--card-solid);
+      border-top: 2px solid var(--gold); border-radius: 26px 26px 0 0;
+      padding: 18px 16px 24px; max-height: 85vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .field-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
+    .field-input, .field-select {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: var(--input-bg);
+      color: var(--text); font-size: 14px; outline: none;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      z-index: 80; background: #0b2b26; color: #fcd34d; border: 1px solid #f59e0b;
+      padding: 10px 16px; border-radius: 14px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s; max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+          </svg>
+        </div>
+        <div class="brand-title">Namaz Vakti <span>Pro</span></div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="openLocationBtn" class="loc-pill" title="İl ve İlçe Seç">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span id="headerLocText">Silivri, İstanbul</span>
+        </button>
+
+        <button type="button" id="themeBtn" class="icon-btn" title="Tema Değiştir">
+          <svg id="sunIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="moonIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="main-content">
+      <!-- TAB 1: VAKİTLER -->
+      <section id="tab-vakitler" class="tab-panel active">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div class="hero-city" id="heroCityLabel">Silivri, İstanbul</div>
+            <div class="status-badge">
+              <span id="statusDot" class="status-dot"></span>
+              <span id="statusText">Çevrimdışı</span>
+            </div>
+          </div>
+          <div class="hero-next-label">Sonraki Vakit</div>
+          <div class="hero-next-name" id="nextPrayerName">Öğle</div>
+          <div class="hero-countdown tabular" id="countdownTimer">00:00:00</div>
+          <div class="progress-track"><div class="progress-fill" id="prayerProgress"></div></div>
+          <div class="hero-dates">
+            <span id="miladiDate">17 Aralık 2026</span>
+            <span id="hijriDate">Hicri 1448</span>
+          </div>
+        </div>
+
+        <button type="button" id="reminderBar" class="reminder-bar">
+          <div class="reminder-bar-left">
+            <div class="reminder-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="reminder-title" id="reminderSummaryTitle">Namaz Hatırlatıcı: 10 dk kala</div>
+              <div class="reminder-sub" id="reminderSummarySub">6 vakit için sesli uyarı açık</div>
+            </div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div id="reminderPanel" class="reminder-panel">
+          <div class="section-title">Hatırlatma Süresi</div>
+          <div class="pill-row" id="leadTimePills">
+            <button type="button" class="pill-btn" data-lead="5">5 dk kala</button>
+            <button type="button" class="pill-btn active" data-lead="10">10 dk kala</button>
+            <button type="button" class="pill-btn" data-lead="15">15 dk kala</button>
+            <button type="button" class="pill-btn" data-lead="30">30 dk kala</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="notifPermBtn" class="btn-secondary">Bildirim İzni Ver</button>
+            <button type="button" id="testNotifBtn" class="btn-primary">Test Bildirimi Gönder</button>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div class="section-title">Günlük Vakitler</div>
+          <button type="button" id="refreshTimesBtn" class="pill-btn" style="padding:4px 10px; font-size:11px;">Yenile</button>
+        </div>
+        <div class="prayer-list" id="prayerList"></div>
+      </section>
+
+      <!-- TAB 2: KIBLE -->
+      <section id="tab-kible" class="tab-panel">
+        <div class="card qibla-wrap">
+          <div>
+            <h2 style="font-size:18px; font-weight:800;">Kıble Pusulası</h2>
+            <p id="qiblaSubtitle" style="font-size:12px; color:var(--muted); margin-top:2px;">Silivri, İstanbul → Kâbe-i Muazzama</p>
+          </div>
+
+          <div class="compass-outer" id="compassOuter">
+            <div class="compass-dial" id="compassDial">
+              <svg viewBox="0 0 240 240" width="100%" height="100%">
+                <circle cx="120" cy="120" r="110" fill="none" stroke="rgba(245,158,11,0.32)" stroke-width="2" />
+                <circle cx="120" cy="120" r="95" fill="none" stroke="rgba(245,158,11,0.18)" stroke-width="1.5" stroke-dasharray="4 6" />
+                <text x="120" y="28" text-anchor="middle" fill="#f59e0b" font-size="16" font-weight="800">K</text>
+                <text x="120" y="222" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">G</text>
+                <text x="216" y="125" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">D</text>
+                <text x="24" y="125" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">B</text>
+                <g id="qiblaPointerGroup" transform="rotate(151 120 120)">
+                  <polygon points="120,26 110,58 130,58" fill="#f59e0b" />
+                  <line x1="120" y1="54" x2="120" y2="120" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+                  <rect x="112" y="16" width="16" height="14" rx="2" fill="#0b2b26" stroke="#f59e0b" stroke-width="2" />
+                </g>
+                <circle cx="120" cy="120" r="8" fill="#f59e0b" />
+              </svg>
+            </div>
+          </div>
+
+          <div id="qiblaStatus" class="qibla-status">Pusulayı başlatın veya kaydırıcıyı test edin</div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Kıble Açısı</div>
+              <div class="metric-val tabular" id="qiblaAngleVal">151°</div>
+              <div id="qiblaCardinalVal" style="font-size:10px; color:var(--text-soft); font-weight:600;">Güneydoğu</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Cihaz Yönü</div>
+              <div class="metric-val tabular" id="headingVal">0°</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Fark</div>
+              <div class="metric-val tabular" id="diffVal">151°</div>
+            </div>
+          </div>
+
+          <button type="button" id="enableCompassBtn" class="btn-primary" style="width:100%; padding:12px;">
+            Pusulayı Başlat
+          </button>
+
+          <div class="qibla-control-box">
+            <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--muted);">
+              <span>Yön Test Kaydırıcısı (0°–360°)</span>
+              <span id="sliderAngleLabel" class="tabular" style="color:var(--gold);">0°</span>
+            </div>
+            <input type="range" id="qiblaSlider" class="qibla-slider" min="0" max="360" value="0" />
+            <button type="button" id="alignQiblaBtn" class="btn-secondary" style="width:100%;">
+              Kıbleye Hizala
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KUR'AN -->
+      <section id="tab-kuran" class="tab-panel">
+        <div id="quranListView">
+          <div style="margin-bottom:10px;">
+            <h2 style="font-size:18px; font-weight:800;">Kur'an-ı Kerim</h2>
+            <p style="font-size:12px; color:var(--muted);">Türkçe Meal (Diyanet) · 114 Sure</p>
+          </div>
+          <button type="button" id="quranResumeCard" class="quran-resume-card">
+            <div>
+              <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--gold); font-weight:800;">Kaldığım Yerden Devam Et</div>
+              <div id="quranResumeText" style="font-size:14px; font-weight:700; margin-top:2px;">1. Fâtiha Sûresi</div>
+            </div>
+            <span style="color:var(--gold); font-size:18px; font-weight:800;">→</span>
+          </button>
+          <input type="text" id="quranSearchInput" class="quran-search" placeholder="Sure adı veya numarası ara... (Örn: Yâsîn, 36)" />
+          <div id="surahList" class="surah-list"></div>
+        </div>
+
+        <div id="quranReaderView" style="display:none;">
+          <div class="reader-topbar">
+            <button type="button" id="quranBackBtn" class="reader-btn">← Sureler</button>
+            <div class="reader-controls">
+              <button type="button" id="quranArToggleBtn" class="reader-btn">Arapça</button>
+              <button type="button" id="quranFontMinusBtn" class="reader-btn">A-</button>
+              <button type="button" id="quranFontPlusBtn" class="reader-btn">A+</button>
+            </div>
+          </div>
+          <div class="reader-title-card">
+            <div id="readerArTitle" style="font-size:24px; color:#fcd34d; font-weight:700; direction:rtl;">الفاتحة</div>
+            <div id="readerTrTitle" style="font-size:20px; font-weight:800; margin-top:4px;">Fâtiha Sûresi</div>
+            <div id="readerMeta" style="font-size:12px; color:#cbd5e1; margin-top:3px;">1. Sure · 7 Ayet · Mekke</div>
+          </div>
+          <div id="readerBody"></div>
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" id="quranPrevSurahBtn" class="btn-secondary">← Önceki Sure</button>
+            <button type="button" id="quranNextSurahBtn" class="btn-primary">Sonraki Sure →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ZİKİRMATİK -->
+      <section id="tab-zikir" class="tab-panel">
+        <div class="card zikir-wrap">
+          <h2 style="font-size:18px; font-weight:800;">Zikirmatik</h2>
+          <div class="phrase-pills" id="phrasePills">
+            <button type="button" class="pill-btn active" data-phrase="Sübhanallah">Sübhanallah</button>
+            <button type="button" class="pill-btn" data-phrase="Elhamdülillah">Elhamdülillah</button>
+            <button type="button" class="pill-btn" data-phrase="Allahu Ekber">Allahu Ekber</button>
+            <button type="button" class="pill-btn" data-phrase="Lâ ilâhe illallah">Lâ ilâhe illallah</button>
+          </div>
+
+          <div class="zikir-stage">
+            <svg class="zikir-ring-svg" viewBox="0 0 240 240">
+              <circle cx="120" cy="120" r="108" fill="none" stroke="rgba(245,158,11,0.2)" stroke-width="10" />
+              <circle id="zikirProgressCircle" cx="120" cy="120" r="108" fill="none" stroke="#f59e0b" stroke-width="10"
+                      stroke-linecap="round" stroke-dasharray="678.58" stroke-dashoffset="678.58" />
+            </svg>
+            <button type="button" id="zikirTapBtn" class="zikir-tap-btn" aria-label="Zikir Say">
+              <span class="zikir-phrase-active" id="zikirPhraseLabel">Sübhanallah</span>
+              <span class="zikir-count tabular" id="zikirCount">0</span>
+              <span class="zikir-target-txt" id="zikirTargetLabel">Hedef: 33</span>
+            </button>
+          </div>
+
+          <div style="width:100%;">
+            <div class="section-title" style="text-align:center; margin-bottom:6px;">Hedef</div>
+            <div class="phrase-pills" id="targetPills">
+              <button type="button" class="pill-btn active" data-target="33">33</button>
+              <button type="button" class="pill-btn" data-target="99">99</button>
+              <button type="button" class="pill-btn" data-target="100">100</button>
+              <button type="button" class="pill-btn" data-target="0">∞</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="width:100%;">
+            <button type="button" id="zikirSoundBtn" class="btn-secondary">Ses: Açık</button>
+            <button type="button" id="zikirResetBtn" class="btn-secondary">Sıfırla</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: NOTLAR -->
+      <section id="tab-not" class="tab-panel">
+        <div class="section-head" style="margin-top:0;">
+          <div class="section-title">Günün Ayeti, Hadisi &amp; Duası</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="prevNoteBtn" class="pill-btn" style="padding:5px 10px; font-size:11px;">← Önceki</button>
+            <button type="button" id="nextNoteBtn" class="pill-btn active" style="padding:5px 10px; font-size:11px;">Sonraki →</button>
+          </div>
+        </div>
+        <div id="featuredNote"></div>
+        <div class="section-head">
+          <div class="section-title">Tüm Notlar</div>
+        </div>
+        <div id="notesList"></div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav" aria-label="Ana Menü">
+      <button type="button" class="nav-btn active" data-tab="vakitler">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline>
+        </svg>
+        <span>Vakitler</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="kible">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <circle cx="12" cy="12" r="9"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+        <span>Kıble</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="kuran">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        <span>Kur'an</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="zikir">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line>
+        </svg>
+        <span>Zikirmatik</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="not">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Notlar</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- LOCATION MODAL (81 İL + İLÇE) -->
+  <div id="locationModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 style="font-size:17px; font-weight:800;">İl &amp; İlçe Seçimi (81 İl)</h3>
+        <button type="button" id="closeLocationBtn" class="icon-btn">✕</button>
+      </div>
+      <label class="field-label" for="provinceSearch">İl Ara</label>
+      <input type="text" id="provinceSearch" class="field-input" placeholder="Örn: İstanbul, Ankara, İzmir..." />
+      <label class="field-label" for="provinceSelect">İl</label>
+      <select id="provinceSelect" class="field-select"></select>
+      <label class="field-label" for="districtSelect">İlçe</label>
+      <select id="districtSelect" class="field-select"></select>
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" id="closeLocCancelBtn" class="btn-secondary">Vazgeç</button>
+        <button type="button" id="saveLocationBtn" class="btn-primary">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==============================================
+      // DATA: 81 İL & İLÇELERİ
+      // ==============================================
+      var PROVINCES = [
+        { name: 'Adana', lat: 37.0, lng: 35.3213, districts: ['Seyhan', 'Çukurova', 'Yüreğir', 'Sarıçam', 'Ceyhan', 'Kozan'] },
+        { name: 'Adıyaman', lat: 37.7648, lng: 38.2786, districts: ['Merkez', 'Kahta', 'Besni', 'Gölbaşı'] },
+        { name: 'Afyonkarahisar', lat: 38.7507, lng: 30.5567, districts: ['Merkez', 'Sandıklı', 'Bolvadin', 'Dinar'] },
+        { name: 'Ağrı', lat: 39.7191, lng: 43.0503, districts: ['Merkez', 'Doğubayazıt', 'Patnos', 'Diyadin'] },
+        { name: 'Aksaray', lat: 38.3687, lng: 34.037, districts: ['Merkez', 'Ortaköy', 'Eskil'] },
+        { name: 'Amasya', lat: 40.6499, lng: 35.8353, districts: ['Merkez', 'Merzifon', 'Suluova', 'Taşova'] },
+        { name: 'Ankara', lat: 39.9334, lng: 32.8597, districts: ['Çankaya', 'Keçiören', 'Yenimahalle', 'Mamak', 'Etimesgut', 'Sincan', 'Altındağ', 'Gölbaşı', 'Polatlı'] },
+        { name: 'Antalya', lat: 36.8969, lng: 30.7133, districts: ['Muratpaşa', 'Kepez', 'Konyaaltı', 'Alanya', 'Manavgat', 'Kemer', 'Serik'] },
+        { name: 'Ardahan', lat: 41.1105, lng: 42.7022, districts: ['Merkez', 'Göle', 'Çıldır'] },
+        { name: 'Artvin', lat: 41.1828, lng: 41.8183, districts: ['Merkez', 'Hopa', 'Arhavi', 'Borçka'] },
+        { name: 'Aydın', lat: 37.856, lng: 27.8416, districts: ['Efeler', 'Kuşadası', 'Didim', 'Nazilli', 'Söke'] },
+        { name: 'Balıkesir', lat: 39.6484, lng: 27.8826, districts: ['Altıeylül', 'Karesi', 'Bandırma', 'Edremit', 'Ayvalık', 'Gönen'] },
+        { name: 'Bartın', lat: 41.6344, lng: 32.3375, districts: ['Merkez', 'Amasra', 'Ulus'] },
+        { name: 'Batman', lat: 37.8812, lng: 41.1351, districts: ['Merkez', 'Kozluk', 'Beşiri'] },
+        { name: 'Bayburt', lat: 40.2552, lng: 40.2249, districts: ['Merkez', 'Demirözü', 'Aydıntepe'] },
+        { name: 'Bilecik', lat: 40.1451, lng: 29.9799, districts: ['Merkez', 'Bozüyük', 'Söğüt', 'Osmaneli'] },
+        { name: 'Bingöl', lat: 38.8854, lng: 40.4983, districts: ['Merkez', 'Genç', 'Solhan'] },
+        { name: 'Bitlis', lat: 38.4006, lng: 42.1095, districts: ['Merkez', 'Tatvan', 'Ahlat', 'Adilcevaz'] },
+        { name: 'Bolu', lat: 40.735, lng: 31.6061, districts: ['Merkez', 'Gerede', 'Mengen', 'Mudurnu'] },
+        { name: 'Burdur', lat: 37.7204, lng: 30.2909, districts: ['Merkez', 'Bucak', 'Gölhisar'] },
+        { name: 'Bursa', lat: 40.1885, lng: 29.061, districts: ['Osmangazi', 'Nilüfer', 'Yıldırım', 'İnegöl', 'Gemlik', 'Mudanya'] },
+        { name: 'Çanakkale', lat: 40.1553, lng: 26.4142, districts: ['Merkez', 'Biga', 'Gelibolu', 'Çan'] },
+        { name: 'Çankırı', lat: 40.6013, lng: 33.6134, districts: ['Merkez', 'Çerkeş', 'Ilgaz'] },
+        { name: 'Çorum', lat: 40.5506, lng: 34.9556, districts: ['Merkez', 'Sungurlu', 'Osmancık', 'İskilip'] },
+        { name: 'Denizli', lat: 37.7765, lng: 29.0864, districts: ['Pamukkale', 'Merkezefendi', 'Çivril', 'Acıpayam'] },
+        { name: 'Diyarbakır', lat: 37.9144, lng: 40.2306, districts: ['Bağlar', 'Kayapınar', 'Yenişehir', 'Sur', 'Ergani'] },
+        { name: 'Düzce', lat: 40.8438, lng: 31.1565, districts: ['Merkez', 'Akçakoca', 'Gölyaka'] },
+        { name: 'Edirne', lat: 41.6771, lng: 26.5557, districts: ['Merkez', 'Keşan', 'Uzunköprü', 'İpsala'] },
+        { name: 'Elazığ', lat: 38.681, lng: 39.2264, districts: ['Merkez', 'Kovancılar', 'Karakoçan'] },
+        { name: 'Erzincan', lat: 39.75, lng: 39.5, districts: ['Merkez', 'Tercan', 'Üzümlü'] },
+        { name: 'Erzurum', lat: 39.9043, lng: 41.2679, districts: ['Yakutiye', 'Palandöken', 'Aziziye', 'Oltu'] },
+        { name: 'Eskişehir', lat: 39.7667, lng: 30.5256, districts: ['Odunpazarı', 'Tepebaşı', 'Sivrihisar', 'Çifteler'] },
+        { name: 'Gaziantep', lat: 37.0662, lng: 37.3833, districts: ['Şahinbey', 'Şehitkamil', 'Nizip', 'İslahiye'] },
+        { name: 'Giresun', lat: 40.9128, lng: 38.3895, districts: ['Merkez', 'Bulancak', 'Espiye', 'Görele'] },
+        { name: 'Gümüşhane', lat: 40.4603, lng: 39.4814, districts: ['Merkez', 'Kelkit', 'Şiran'] },
+        { name: 'Hakkari', lat: 37.5833, lng: 43.7333, districts: ['Merkez', 'Yüksekova', 'Şemdinli'] },
+        { name: 'Hatay', lat: 36.2021, lng: 36.1604, districts: ['Antakya', 'İskenderun', 'Defne', 'Dörtyol'] },
+        { name: 'Iğdır', lat: 39.9167, lng: 44.0333, districts: ['Merkez', 'Tuzluca', 'Aralık'] },
+        { name: 'Isparta', lat: 37.7648, lng: 30.5566, districts: ['Merkez', 'Yalvaç', 'Eğirdir'] },
+        { name: 'İstanbul', lat: 41.0082, lng: 28.9784, districts: ['Silivri', 'Kadıköy', 'Beşiktaş', 'Üsküdar', 'Fatih', 'Başakşehir', 'Beylikdüzü', 'Bakırköy', 'Kartal', 'Pendik', 'Maltepe', 'Ataşehir', 'Sarıyer', 'Şişli', 'Avcılar', 'Bağcılar', 'Bahçelievler', 'Beyoğlu', 'Büyükçekmece', 'Çatalca', 'Çekmeköy', 'Esenler', 'Esenyurt', 'Eyüpsultan', 'Gaziosmanpaşa', 'Güngören', 'Kağıthane', 'Küçükçekmece', 'Sancaktepe', 'Sultanbeyli', 'Sultangazi', 'Şile', 'Tuzla', 'Ümraniye', 'Zeytinburnu', 'Adalar', 'Arnavutköy', 'Bayrampaşa', 'Beykoz'] },
+        { name: 'İzmir', lat: 38.4237, lng: 27.1428, districts: ['Konak', 'Karşıyaka', 'Bornova', 'Buca', 'Çiğli', 'Bayraklı', 'Karabağlar', 'Menemen', 'Çeşme'] },
+        { name: 'Kahramanmaraş', lat: 37.5858, lng: 36.9371, districts: ['Onikişubat', 'Dulkadiroğlu', 'Elbistan', 'Afşin'] },
+        { name: 'Karabük', lat: 41.2061, lng: 32.6204, districts: ['Merkez', 'Safranbolu', 'Yenice'] },
+        { name: 'Karaman', lat: 37.1759, lng: 33.2287, districts: ['Merkez', 'Ermenek', 'Sarıveliler'] },
+        { name: 'Kars', lat: 40.6013, lng: 43.0975, districts: ['Merkez', 'Sarıkamış', 'Kağızman'] },
+        { name: 'Kastamonu', lat: 41.3887, lng: 33.7827, districts: ['Merkez', 'Tosya', 'Taşköprü', 'İnebolu'] },
+        { name: 'Kayseri', lat: 38.7312, lng: 35.4787, districts: ['Melikgazi', 'Kocasinan', 'Talas', 'Develi'] },
+        { name: 'Kırıkkale', lat: 39.8468, lng: 33.5153, districts: ['Merkez', 'Yahşihan', 'Keskin'] },
+        { name: 'Kırklareli', lat: 41.7333, lng: 27.2167, districts: ['Merkez', 'Lüleburgaz', 'Babaeski', 'Vize'] },
+        { name: 'Kırşehir', lat: 39.1425, lng: 34.1709, districts: ['Merkez', 'Kaman', 'Mucur'] },
+        { name: 'Kilis', lat: 36.7184, lng: 37.1212, districts: ['Merkez', 'Elbeyli', 'Musabeyli'] },
+        { name: 'Kocaeli', lat: 40.8533, lng: 29.8815, districts: ['İzmit', 'Gebze', 'Darıca', 'Gölcük', 'Derince'] },
+        { name: 'Konya', lat: 37.8667, lng: 32.4833, districts: ['Selçuklu', 'Meram', 'Karatay', 'Ereğli', 'Akşehir'] },
+        { name: 'Kütahya', lat: 39.4167, lng: 29.9833, districts: ['Merkez', 'Tavşanlı', 'Simav', 'Gediz'] },
+        { name: 'Malatya', lat: 38.3552, lng: 38.3095, districts: ['Battalgazi', 'Yeşilyurt', 'Doğanşehir'] },
+        { name: 'Manisa', lat: 38.6191, lng: 27.4289, districts: ['Şehzadeler', 'Yunusemre', 'Akhisar', 'Turgutlu'] },
+        { name: 'Mardin', lat: 37.3212, lng: 40.7245, districts: ['Artuklu', 'Kızıltepe', 'Midyat', 'Nusaybin'] },
+        { name: 'Mersin', lat: 36.8, lng: 34.6333, districts: ['Yenişehir', 'Toroslar', 'Mezitli', 'Akdeniz', 'Tarsus'] },
+        { name: 'Muğla', lat: 37.2153, lng: 28.3636, districts: ['Menteşe', 'Bodrum', 'Fethiye', 'Marmaris', 'Milas'] },
+        { name: 'Muş', lat: 38.7432, lng: 41.5064, districts: ['Merkez', 'Bulanık', 'Malazgirt'] },
+        { name: 'Nevşehir', lat: 38.6244, lng: 34.7144, districts: ['Merkez', 'Ürgüp', 'Avanos'] },
+        { name: 'Niğde', lat: 37.9667, lng: 34.6833, districts: ['Merkez', 'Bor', 'Ulukışla'] },
+        { name: 'Ordu', lat: 40.9839, lng: 37.8764, districts: ['Altınordu', 'Ünye', 'Fatsa', 'Perşembe'] },
+        { name: 'Osmaniye', lat: 37.0742, lng: 36.2478, districts: ['Merkez', 'Kadirli', 'Düziçi'] },
+        { name: 'Rize', lat: 41.0201, lng: 40.5234, districts: ['Merkez', 'Çayeli', 'Ardeşen', 'Pazar'] },
+        { name: 'Sakarya', lat: 40.7569, lng: 30.3783, districts: ['Adapazarı', 'Serdivan', 'Erenler', 'Hendek'] },
+        { name: 'Samsun', lat: 41.2928, lng: 36.3313, districts: ['İlkadım', 'Atakum', 'Canik', 'Bafra', 'Çarşamba'] },
+        { name: 'Siirt', lat: 37.9333, lng: 41.95, districts: ['Merkez', 'Kurtalan', 'Baykan'] },
+        { name: 'Sinop', lat: 42.0231, lng: 35.1531, districts: ['Merkez', 'Boyabat', 'Gerze'] },
+        { name: 'Sivas', lat: 39.7477, lng: 37.0179, districts: ['Merkez', 'Şarkışla', 'Suşehri', 'Divriği'] },
+        { name: 'Şanlıurfa', lat: 37.1591, lng: 38.7969, districts: ['Eyyübiye', 'Haliliye', 'Karaköprü', 'Siverek'] },
+        { name: 'Şırnak', lat: 37.5164, lng: 42.4611, districts: ['Merkez', 'Cizre', 'Silopi', 'İdil'] },
+        { name: 'Tekirdağ', lat: 40.9833, lng: 27.5167, districts: ['Süleymanpaşa', 'Çorlu', 'Çerkezköy', 'Kapaklı'] },
+        { name: 'Tokat', lat: 40.3167, lng: 36.55, districts: ['Merkez', 'Erbaa', 'Turhal', 'Niksar'] },
+        { name: 'Trabzon', lat: 41.0015, lng: 39.7178, districts: ['Ortahisar', 'Akçaabat', 'Yomra', 'Araklı', 'Of'] },
+        { name: 'Tunceli', lat: 39.1079, lng: 39.5401, districts: ['Merkez', 'Pertek', 'Çemişgezek'] },
+        { name: 'Uşak', lat: 38.6823, lng: 29.4082, districts: ['Merkez', 'Banaz', 'Eşme'] },
+        { name: 'Van', lat: 38.4891, lng: 43.4089, districts: ['İpekyolu', 'Tuşba', 'Edremit', 'Erciş'] },
+        { name: 'Yalova', lat: 40.65, lng: 29.2667, districts: ['Merkez', 'Çiftlikköy', 'Çınarcık', 'Altınova'] },
+        { name: 'Yozgat', lat: 39.8181, lng: 34.8147, districts: ['Merkez', 'Sorgun', 'Yerköy'] },
+        { name: 'Zonguldak', lat: 41.4564, lng: 31.7987, districts: ['Merkez', 'Ereğli', 'Çaycuma', 'Devrek'] }
+      ];
+
+      var PRAYERS_META = [
+        { key: 'Fajr', name: 'İmsak', sub: 'Sabah namazı vakti', icon: '🌙' },
+        { key: 'Sunrise', name: 'Güneş', sub: 'Güneş doğuşu', icon: '🌅' },
+        { key: 'Dhuhr', name: 'Öğle', sub: 'Öğle namazı vakti', icon: '☀️' },
+        { key: 'Asr', name: 'İkindi', sub: 'İkindi namazı vakti', icon: '🌤️' },
+        { key: 'Maghrib', name: 'Akşam', sub: 'Akşam namazı vakti', icon: '🌇' },
+        { key: 'Isha', name: 'Yatsı', sub: 'Yatsı namazı vakti', icon: '✨' }
+      ];
+
+      var BASE_TIMINGS = { Fajr: '06:42', Sunrise: '08:16', Dhuhr: '13:09', Asr: '15:36', Maghrib: '17:52', Isha: '19:21' };
+
+      var NOTES = [
+        { type: 'Günün Ayeti', text: '“Şüphesiz namaz, müminlere belirli vakitlere bağlı olarak farz kılınmıştır.”', source: 'Nisâ Sûresi, 103' },
+        { type: 'Hadis-i Şerif', text: '“Namaz dinin direğidir; kim onu dosdoğru kılarsa dinini ayakta tutmuş olur.”', source: 'Tirmizî, Îmân, 8' },
+        { type: 'Dua', text: '“Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver ve bizi ateş azabından koru.”', source: 'Bakara Sûresi, 201' },
+        { type: 'Günün Ayeti', text: '“Kalpler ancak Allah’ı anmakla huzur bulur.”', source: 'Ra’d Sûresi, 28' },
+        { type: 'Hadis-i Şerif', text: '“Sizin en hayırlınız, Kur’an’ı öğrenen ve öğretendir.”', source: 'Buhârî, Fedâilü’l-Kur’ân, 21' },
+        { type: 'Dua', text: '“Allah’ım! Fayda vermeyen ilimden, ürpermeyen kalpten, doymayan nefisten ve kabul olunmayan duadan sana sığınırım.”', source: 'Müslim, Zikir, 73' }
+      ];
+
+      var SURAHS = [
+        [1,'Fâtiha','الفاتحة',7,'Mekke'],[2,'Bakara','البقرة',286,'Medine'],[3,'Âl-i İmrân','آل عمران',200,'Medine'],
+        [4,'Nisâ','النساء',176,'Medine'],[5,'Mâide','المائدة',120,'Medine'],[6,'En’âm','الأنعام',165,'Mekke'],
+        [7,'A’râf','الأعراف',206,'Mekke'],[8,'Enfâl','الأنفال',75,'Medine'],[9,'Tevbe','التوبة',129,'Medine'],
+        [10,'Yûnus','يونس',109,'Mekke'],[11,'Hûd','هود',123,'Mekke'],[12,'Yûsuf','يوسف',111,'Mekke'],
+        [13,'Ra’d','الرعد',43,'Medine'],[14,'İbrâhîm','إبراهيم',52,'Mekke'],[15,'Hicr','الحجر',99,'Mekke'],
+        [16,'Nahl','النحل',128,'Mekke'],[17,'İsrâ','الإسراء',111,'Mekke'],[18,'Kehf','الكهف',110,'Mekke'],
+        [19,'Meryem','مريم',98,'Mekke'],[20,'Tâhâ','طه',135,'Mekke'],[21,'Enbiyâ','الأنبياء',112,'Mekke'],
+        [22,'Hac','الحج',78,'Medine'],[23,'Mü’minûn','المؤمنون',118,'Mekke'],[24,'Nûr','النور',64,'Medine'],
+        [25,'Furkân','الفرقان',77,'Mekke'],[26,'Şuarâ','الشعراء',227,'Mekke'],[27,'Neml','النمل',93,'Mekke'],
+        [28,'Kasas','القصص',88,'Mekke'],[29,'Ankebût','العنكبوت',69,'Mekke'],[30,'Rûm','الروم',60,'Mekke'],
+        [31,'Lokmân','لقمان',34,'Mekke'],[32,'Secde','السجدة',30,'Mekke'],[33,'Ahzâb','الأحزاب',73,'Medine'],
+        [34,'Sebe’','سبأ',54,'Mekke'],[35,'Fâtır','فاطر',45,'Mekke'],[36,'Yâsîn','يس',83,'Mekke'],
+        [37,'Sâffât','الصافات',182,'Mekke'],[38,'Sâd','ص',88,'Mekke'],[39,'Zümer','الزمر',75,'Mekke'],
+        [40,'Mü’min','غافر',85,'Mekke'],[41,'Fussilet','فصلت',54,'Mekke'],[42,'Şûrâ','الشورى',53,'Mekke'],
+        [43,'Zuhruf','الزخرف',89,'Mekke'],[44,'Duhân','الدخان',59,'Mekke'],[45,'Câsiye','الجاثية',37,'Mekke'],
+        [46,'Ahkâf','الأحقاف',35,'Mekke'],[47,'Muhammed','محمد',38,'Medine'],[48,'Fetih','الفتح',29,'Medine'],
+        [49,'Hucurât','الحجرات',18,'Medine'],[50,'Kâf','ق',45,'Mekke'],[51,'Zâriyât','الذاريات',60,'Mekke'],
+        [52,'Tûr','الطور',49,'Mekke'],[53,'Necm','النجم',62,'Mekke'],[54,'Kamer','القمر',55,'Mekke'],
+        [55,'Rahmân','الرحمن',78,'Medine'],[56,'Vâkıa','الواقعة',96,'Mekke'],[57,'Hadîd','الحديد',29,'Medine'],
+        [58,'Mücâdele','المجادلة',22,'Medine'],[59,'Haşr','الحشر',24,'Medine'],[60,'Mümtehine','الممتحنة',13,'Medine'],
+        [61,'Saf','الصف',14,'Medine'],[62,'Cum’a','الجمعة',11,'Medine'],[63,'Münâfikûn','المنافقون',11,'Medine'],
+        [64,'Tegâbün','التغابن',18,'Medine'],[65,'Talâk','الطلاق',12,'Medine'],[66,'Tahrîm','التحريم',12,'Medine'],
+        [67,'Mülk','الملك',30,'Mekke'],[68,'Kalem','القلم',52,'Mekke'],[69,'Hâkka','الحاقة',52,'Mekke'],
+        [70,'Meâric','المعارج',44,'Mekke'],[71,'Nûh','نوح',28,'Mekke'],[72,'Cin','الجن',28,'Mekke'],
+        [73,'Müzzemmil','المزمل',20,'Mekke'],[74,'Müddessir','المدثر',56,'Mekke'],[75,'Kıyâme','القيامة',40,'Mekke'],
+        [76,'İnsân','الإنسان',31,'Medine'],[77,'Mürselât','المرسلات',50,'Mekke'],[78,'Nebe’','النبأ',40,'Mekke'],
+        [79,'Nâziât','النازعات',46,'Mekke'],[80,'Abese','عبس',42,'Mekke'],[81,'Tekvîr','التكوير',29,'Mekke'],
+        [82,'İnfitâr','الانفطار',19,'Mekke'],[83,'Mutaffifîn','المطففين',36,'Mekke'],[84,'İnşikâk','الانشقاق',25,'Mekke'],
+        [85,'Bürûc','البروج',22,'Mekke'],[86,'Târık','الطارق',17,'Mekke'],[87,'A’lâ','الأعلى',19,'Mekke'],
+        [88,'Gâşiye','الغاشية',26,'Mekke'],[89,'Fecr','الفجر',30,'Mekke'],[90,'Beled','البلد',20,'Mekke'],
+        [91,'Şems','الشمس',15,'Mekke'],[92,'Leyl','الليل',21,'Mekke'],[93,'Duhâ','الضحى',11,'Mekke'],
+        [94,'İnşirâh','الشرح',8,'Mekke'],[95,'Tîn','التين',8,'Mekke'],[96,'Alak','العلق',19,'Mekke'],
+        [97,'Kadir','القدر',5,'Mekke'],[98,'Beyyine','البينة',8,'Medine'],[99,'Zilzâl','الزلزلة',8,'Medine'],
+        [100,'Âdiyât','العاديات',11,'Mekke'],[101,'Kâria','القارعة',11,'Mekke'],[102,'Tekâsür','التكاثر',8,'Mekke'],
+        [103,'Asr','العصر',3,'Mekke'],[104,'Hümeze','الهمزة',9,'Mekke'],[105,'Fîl','الفيل',5,'Mekke'],
+        [106,'Kureyş','قريش',4,'Mekke'],[107,'Mâûn','الماعون',7,'Mekke'],[108,'Kevser','الكوثر',3,'Mekke'],
+        [109,'Kâfirûn','الكافرون',6,'Mekke'],[110,'Nasr','النصر',3,'Medine'],[111,'Tebbet','المسد',5,'Mekke'],
+        [112,'İhlâs','الإخلاص',4,'Mekke'],[113,'Felak','الفلق',5,'Mekke'],[114,'Nâs','الناس',6,'Mekke']
+      ];
+
+      var FALLBACK_VERSES = {
+        1: {
+          tr: [
+            'Rahmân ve Rahîm olan Allah’ın adıyla.',
+            'Hamd, âlemlerin Rabbi olan Allah’a mahsustur.',
+            'O, Rahmân’dır ve Rahîm’dir.',
+            'Din (hesap) gününün sahibidir.',
+            'Yalnız sana ibadet ederiz ve yalnız senden yardım dileriz.',
+            'Bizi doğru yola ilet;',
+            'Kendilerine nimet verdiklerinin yoluna; gazaba uğrayanların ve sapmışlarınkine değil.'
+          ],
+          ar: [
+            'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+            'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ',
+            'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+            'مَٰلِكِ يَوْمِ ٱلدِّينِ',
+            'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+            'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ',
+            'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ'
+          ]
+        },
+        112: {
+          tr: [
+            'De ki: O, Allah’tır, bir tektir.',
+            'Allah Samed’dir (Her şey O’na muhtaçtır; O, hiçbir şeye muhtaç değildir).',
+            'O doğurmamış ve doğurulmamıştır.',
+            'O’nun hiçbir dengi yoktur.'
+          ],
+          ar: [
+            'قُلْ هُوَ ٱللَّهُ أَحَدٌ',
+            'ٱللَّهُ ٱلصَّمَدُ',
+            'لَمْ يَلِدْ وَلَمْ يُولَدْ',
+            'وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ'
+          ]
+        }
+      };
+
+      // ==============================================
+      // STATE
+      // ==============================================
+      function readJSON(key, fallback) {
+        try {
+          var v = localStorage.getItem(key);
+          return v ? JSON.parse(v) : fallback;
+        } catch (e) { return fallback; }
+      }
+
+      var selectedLoc = readJSON('nvp_loc_v5', { province: 'İstanbul', district: 'Silivri', lat: 41.0736, lng: 28.2464 });
+      var timings = { Fajr: BASE_TIMINGS.Fajr, Sunrise: BASE_TIMINGS.Sunrise, Dhuhr: BASE_TIMINGS.Dhuhr, Asr: BASE_TIMINGS.Asr, Maghrib: BASE_TIMINGS.Maghrib, Isha: BASE_TIMINGS.Isha };
+      var reminderLead = Number(localStorage.getItem('nvp_lead_v5') || 10);
+      var reminderEnabled = readJSON('nvp_rem_v5', { Fajr: true, Sunrise: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true });
+      var sentReminders = {};
+      var qiblaBearing = 151;
+      var deviceHeading = 0;
+      var wasAligned = false;
+      var lastNextKey = null;
+
+      var zikirPhrase = localStorage.getItem('nvp_z_phrase_v5') || 'Sübhanallah';
+      var zikirTarget = Number(localStorage.getItem('nvp_z_target_v5') || 33);
+      var zikirCount = Number(localStorage.getItem('nvp_z_count_v5') || 0);
+      var zikirSound = localStorage.getItem('nvp_z_sound_v5') !== 'off';
+
+      var noteIndex = 0;
+      var currentSurahNum = 1;
+      var quranShowArabic = localStorage.getItem('nvp_q_ar_v5') === '1';
+      var quranFontSize = Number(localStorage.getItem('nvp_q_fs_v5') || 16);
+      var lastReadSurah = Number(localStorage.getItem('nvp_q_last_v5') || 0);
+      var cachedTr = [];
+      var cachedAr = [];
+
+      // ==============================================
+      // UTILITIES
+      // ==============================================
+      var audioCtx = null;
+      function playChime(freq, dur, vol) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var osc = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq || 660, audioCtx.currentTime);
+          g.gain.setValueAtTime(vol || 0.06, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.12));
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + (dur || 0.12));
+        } catch (e) {}
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+      }
+
+      function normalizeHHMM(val, fallback) {
+        var m = String(val || '').match(/(\d{1,2}):(\d{2})/);
+        if (!m) return fallback;
+        return String(parseInt(m[1], 10)).padStart(2, '0') + ':' + m[2];
+      }
+
+      function parseTimeToday(hhmm) {
+        var clean = normalizeHHMM(hhmm, '00:00');
+        var parts = clean.split(':');
+        var d = new Date();
+        d.setHours(parseInt(parts[0], 10) || 0, parseInt(parts[1], 10) || 0, 0, 0);
+        return d;
+      }
+
+      function getAdjustedTimings(lng) {
+        var diffMin = Math.round((28.9784 - lng) * 4);
+        function shift(hhmm) {
+          var p = hhmm.split(':');
+          var total = (parseInt(p[0], 10) * 60 + parseInt(p[1], 10) + diffMin) % 1440;
+          if (total < 0) total += 1440;
+          return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+        }
+        return {
+          Fajr: shift(BASE_TIMINGS.Fajr),
+          Sunrise: shift(BASE_TIMINGS.Sunrise),
+          Dhuhr: shift(BASE_TIMINGS.Dhuhr),
+          Asr: shift(BASE_TIMINGS.Asr),
+          Maghrib: shift(BASE_TIMINGS.Maghrib),
+          Isha: shift(BASE_TIMINGS.Isha)
+        };
+      }
+
+      function calcQiblaBearing(lat, lng) {
+        var r = Math.PI / 180;
+        var kLat = 21.4225 * r, kLng = 39.8262 * r;
+        var uLat = lat * r, uLng = lng * r;
+        var dLng = kLng - uLng;
+        var y = Math.sin(dLng);
+        var x = Math.cos(uLat) * Math.tan(kLat) - Math.sin(uLat) * Math.cos(dLng);
+        return Math.round((Math.atan2(y, x) * (180 / Math.PI) + 360) % 360);
+      }
+
+      function getCardinalTR(deg) {
+        var dirs = ['Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', 'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı'];
+        return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+      }
+
+      // ==============================================
+      // TAB SWITCHING (SIMPLE display: block / none)
+      // ==============================================
+      function switchTab(tabId) {
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var i = 0; i < panels.length; i++) {
+          var isTarget = panels[i].id === 'tab-' + tabId;
+          panels[i].style.display = isTarget ? 'block' : 'none';
+          panels[i].classList.toggle('active', isTarget);
+        }
+        var btns = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === tabId);
+        }
+        if (tabId === 'kible') updateQiblaUI();
+        window.scrollTo(0, 0);
+      }
+
+      // ==============================================
+      // VAKİTLER & REMINDERS
+      // ==============================================
+      function updateDates(hijriText) {
+        var now = new Date();
+        var mEl = document.getElementById('miladiDate');
+        if (mEl) mEl.textContent = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+        var hEl = document.getElementById('hijriDate');
+        if (hEl) {
+          if (hijriText) hEl.textContent = hijriText;
+          else {
+            try { hEl.textContent = new Intl.DateTimeFormat('tr-TR-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); }
+            catch (e) { hEl.textContent = 'Hicri 1448'; }
+          }
+        }
+      }
+
+      function renderPrayerList(nextKey) {
+        var list = document.getElementById('prayerList');
+        if (!list) return;
+        list.innerHTML = PRAYERS_META.map(function (p) {
+          var isNext = p.key === nextKey;
+          var enabled = !!reminderEnabled[p.key];
+          return '<div class="prayer-item ' + (isNext ? 'is-next' : '') + '">' +
+            '<div class="prayer-left">' +
+              '<div class="prayer-ico">' + p.icon + '</div>' +
+              '<div><div class="prayer-name">' + p.name + '</div><div class="prayer-sub">' + (isNext ? 'Sıradaki vakit' : p.sub) + '</div></div>' +
+            '</div>' +
+            '<div class="prayer-right">' +
+              '<div class="prayer-time tabular">' + normalizeHHMM(timings[p.key], '--:--') + '</div>' +
+              '<button type="button" class="bell-btn ' + (enabled ? 'enabled' : '') + '" data-bell="' + p.key + '" title="Bildirim">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (enabled ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2">' +
+                  '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path>' +
+                '</svg>' +
+              '</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        var bells = list.querySelectorAll('[data-bell]');
+        for (var i = 0; i < bells.length; i++) {
+          bells[i].addEventListener('click', function () {
+            var k = this.getAttribute('data-bell');
+            reminderEnabled[k] = !reminderEnabled[k];
+            try { localStorage.setItem('nvp_rem_v5', JSON.stringify(reminderEnabled)); } catch (e) {}
+            updateReminderUI();
+            renderPrayerList(nextKey);
+            showToast(reminderEnabled[k] ? 'Vakit bildirimi açıldı' : 'Vakit bildirimi kapatıldı');
+          });
+        }
+      }
+
+      function updateReminderUI() {
+        var count = 0;
+        for (var i = 0; i < PRAYERS_META.length; i++) {
+          if (reminderEnabled[PRAYERS_META[i].key]) count++;
+        }
+        var t = document.getElementById('reminderSummaryTitle');
+        var s = document.getElementById('reminderSummarySub');
+        if (t) t.textContent = 'Namaz Hatırlatıcı: ' + reminderLead + ' dk kala';
+        if (s) s.textContent = count > 0 ? count + ' vakit için sesli uyarı açık' : 'Tüm bildirimler kapalı';
+        var pills = document.querySelectorAll('#leadTimePills .pill-btn');
+        for (var j = 0; j < pills.length; j++) {
+          pills[j].classList.toggle('active', Number(pills[j].getAttribute('data-lead')) === reminderLead);
+        }
+      }
+
+      function sendNotification(title, body) {
+        playChime(784, 0.25, 0.08);
+        showToast(title + ' — ' + body);
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+        try {
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            new Notification(title, { body: body });
+          }
+        } catch (e) {}
+      }
+
+      function updateCountdown() {
+        var now = new Date();
+        var next = null, prev = null;
+        for (var i = 0; i < PRAYERS_META.length; i++) {
+          var p = PRAYERS_META[i];
+          var dt = parseTimeToday(timings[p.key]);
+          if (dt > now) {
+            next = { meta: p, dt: dt };
+            if (i > 0) prev = { meta: PRAYERS_META[i - 1], dt: parseTimeToday(timings[PRAYERS_META[i - 1].key]) };
+            break;
+          }
+        }
+        if (!next) {
+          var tom = parseTimeToday(timings.Fajr);
+          tom.setDate(tom.getDate() + 1);
+          next = { meta: PRAYERS_META[0], dt: tom };
+          prev = { meta: PRAYERS_META[5], dt: parseTimeToday(timings.Isha) };
+        } else if (!prev) {
+          var yest = parseTimeToday(timings.Isha);
+          yest.setDate(yest.getDate() - 1);
+          prev = { meta: PRAYERS_META[5], dt: yest };
+        }
+        var diffMs = Math.max(0, next.dt - now);
+        var sec = Math.floor(diffMs / 1000);
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+        document.getElementById('nextPrayerName').textContent = next.meta.name;
+        document.getElementById('countdownTimer').textContent =
+          String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        var span = Math.max(1, next.dt - prev.dt);
+        document.getElementById('prayerProgress').style.width = Math.max(0, Math.min(100, ((now - prev.dt) / span) * 100)).toFixed(1) + '%';
+
+        var diffMin = diffMs / 60000;
+        var dayKey = now.toISOString().slice(0, 10) + '_' + next.meta.key + '_' + reminderLead;
+        if (reminderEnabled[next.meta.key] && diffMin <= reminderLead && diffMin > reminderLead - 1 && !sentReminders[dayKey]) {
+          sentReminders[dayKey] = true;
+          sendNotification(next.meta.name + ' Vakti Yaklaşıyor', next.meta.name + ' vaktine ' + reminderLead + ' dk kaldı (' + timings[next.meta.key] + ').');
+        }
+        if (lastNextKey !== next.meta.key) {
+          lastNextKey = next.meta.key;
+          renderPrayerList(next.meta.key);
+        }
+      }
+
+      function applyLocation(loc) {
+        selectedLoc = loc;
+        var label = loc.district ? (loc.district + ', ' + loc.province) : loc.province;
+        document.getElementById('headerLocText').textContent = label;
+        document.getElementById('heroCityLabel').textContent = label;
+        document.getElementById('qiblaSubtitle').textContent = label + ' → Kâbe-i Muazzama';
+
+        // 1. Instant fallback timings (never blank)
+        timings = getAdjustedTimings(loc.lng);
+        qiblaBearing = calcQiblaBearing(loc.lat, loc.lng);
+        lastNextKey = null;
+        renderPrayerList('Dhuhr');
+        updateCountdown();
+        updateQiblaUI();
+
+        var dot = document.getElementById('statusDot');
+        var st = document.getElementById('statusText');
+        if (dot) dot.classList.remove('live');
+        if (st) st.textContent = 'Çevrimdışı';
+
+        // 2. Background live fetch (Aladhan Diyanet Method 13)
+        var cityParam = loc.district && loc.district !== 'Merkez' ? loc.district : loc.province;
+        var url = 'https://api.aladhan.com/v1/timingsByCity?city=' + encodeURIComponent(cityParam) + '&country=Turkey&method=13';
+        fetch(url)
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (json && json.data && json.data.timings) {
+              var t = json.data.timings;
+              timings = {
+                Fajr: normalizeHHMM(t.Fajr, timings.Fajr),
+                Sunrise: normalizeHHMM(t.Sunrise, timings.Sunrise),
+                Dhuhr: normalizeHHMM(t.Dhuhr, timings.Dhuhr),
+                Asr: normalizeHHMM(t.Asr, timings.Asr),
+                Maghrib: normalizeHHMM(t.Maghrib, timings.Maghrib),
+                Isha: normalizeHHMM(t.Isha, timings.Isha)
+              };
+              if (json.data.date && json.data.date.hijri) {
+                var hd = json.data.date.hijri;
+                updateDates(hd.day + ' ' + (hd.month && hd.month.en ? hd.month.en : '') + ' ' + hd.year);
+              }
+              if (dot) dot.classList.add('live');
+              if (st) st.textContent = 'Canlı (Diyanet)';
+              lastNextKey = null;
+              updateCountdown();
+            }
+          })
+          .catch(function () {});
+      }
+
+      // ==============================================
+      // KIBLE
+      // ==============================================
+      function updateQiblaUI() {
+        document.getElementById('qiblaAngleVal').textContent = qiblaBearing + '°';
+        document.getElementById('qiblaCardinalVal').textContent = getCardinalTR(qiblaBearing);
+        document.getElementById('qiblaPointerGroup').setAttribute('transform', 'rotate(' + qiblaBearing + ' 120 120)');
+
+        var rounded = Math.round(((deviceHeading % 360) + 360) % 360);
+        document.getElementById('headingVal').textContent = rounded + '°';
+        document.getElementById('sliderAngleLabel').textContent = rounded + '°';
+        document.getElementById('compassDial').style.transform = 'rotate(' + (-deviceHeading) + 'deg)';
+
+        var diff = Math.abs(qiblaBearing - deviceHeading) % 360;
+        if (diff > 180) diff = 360 - diff;
+        var rDiff = Math.round(diff);
+        document.getElementById('diffVal').textContent = rDiff + '°';
+
+        var aligned = rDiff <= 5;
+        document.getElementById('compassOuter').classList.toggle('aligned', aligned);
+        var st = document.getElementById('qiblaStatus');
+        st.classList.toggle('aligned', aligned);
+        st.textContent = aligned ? '✓ Kıbleye hizalandınız!' : 'Kıble için ' + rDiff + '° daha çevirin';
+
+        if (aligned && !wasAligned) {
+          wasAligned = true;
+          if (navigator.vibrate) navigator.vibrate(90);
+          playChime(880, 0.16, 0.06);
+        } else if (!aligned) {
+          wasAligned = false;
+        }
+      }
+
+      function onDeviceOrientation(e) {
+        var h = null;
+        if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+        else if (typeof e.alpha === 'number') h = (360 - e.alpha) % 360;
+        if (h !== null && !isNaN(h)) {
+          deviceHeading = h;
+          document.getElementById('qiblaSlider').value = String(Math.round(h));
+          updateQiblaUI();
+        }
+      }
+
+      function startCompassSensor() {
+        if (typeof DeviceOrientationEvent === 'undefined') {
+          showToast('Sensör bulunamadı, test kaydırıcısını kullanın');
+          return;
+        }
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+          DeviceOrientationEvent.requestPermission()
+            .then(function (state) {
+              if (state === 'granted') {
+                window.addEventListener('deviceorientation', onDeviceOrientation, true);
+                showToast('Pusula sensörü başlatıldı');
+              } else { showToast('Pusula izni verilmedi'); }
+            })
+            .catch(function () { showToast('Pusula izni alınamadı'); });
+        } else {
+          window.addEventListener('deviceorientationabsolute', onDeviceOrientation, true);
+          window.addEventListener('deviceorientation', onDeviceOrientation, true);
+          showToast('Pusula sensörü dinleniyor');
+        }
+      }
+
+      // ==============================================
+      // KUR'AN
+      // ==============================================
+      function updateQuranResume() {
+        var card = document.getElementById('quranResumeCard');
+        var txt = document.getElementById('quranResumeText');
+        if (lastReadSurah >= 1 && lastReadSurah <= 114) {
+          var s = SURAHS[lastReadSurah - 1];
+          txt.textContent = s[0] + '. ' + s[1] + ' Sûresi (' + s[3] + ' ayet)';
+          card.style.display = 'flex';
+        } else { card.style.display = 'none'; }
+      }
+
+      function renderSurahList(filter) {
+        var container = document.getElementById('surahList');
+        var q = String(filter || '').toLocaleLowerCase('tr-TR').trim();
+        var filtered = SURAHS.filter(function (s) {
+          return String(s[0]).indexOf(q) !== -1 || s[1].toLocaleLowerCase('tr-TR').indexOf(q) !== -1;
+        });
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">Sure bulunamadı.</div>';
+          return;
+        }
+        container.innerHTML = filtered.map(function (s) {
+          return '<button type="button" class="surah-item" data-surah="' + s[0] + '">' +
+            '<div class="surah-num tabular">' + s[0] + '</div>' +
+            '<div class="surah-info"><div class="surah-tr">' + s[1] + ' Sûresi</div><div class="surah-meta">' + s[3] + ' Ayet · ' + s[4] + '</div></div>' +
+            '<div class="surah-ar">' + s[2] + '</div>' +
+          '</button>';
+        }).join('');
+        var items = container.querySelectorAll('[data-surah]');
+        for (var i = 0; i < items.length; i++) {
+          items[i].addEventListener('click', function () {
+            openSurah(Number(this.getAttribute('data-surah')));
+          });
+        }
+      }
+
+      function renderReaderVerses() {
+        var body = document.getElementById('readerBody');
+        if (!cachedTr.length) return;
+        body.innerHTML = cachedTr.map(function (trText, idx) {
+          var arHtml = (quranShowArabic && cachedAr[idx]) ? '<div class="ayah-ar">' + cachedAr[idx] + '</div>' : '';
+          return '<article class="ayah-card"><span class="ayah-badge">' + (idx + 1) + '. Ayet</span>' + arHtml +
+            '<p class="ayah-tr" style="font-size:' + quranFontSize + 'px;">' + trText + '</p></article>';
+        }).join('');
+      }
+
+      function openSurah(num) {
+        if (num < 1) num = 1;
+        if (num > 114) num = 114;
+        currentSurahNum = num;
+        lastReadSurah = num;
+        try { localStorage.setItem('nvp_q_last_v5', String(num)); } catch (e) {}
+        updateQuranResume();
+
+        var s = SURAHS[num - 1];
+        document.getElementById('quranListView').style.display = 'none';
+        document.getElementById('quranReaderView').style.display = 'block';
+        document.getElementById('readerArTitle').textContent = s[2];
+        document.getElementById('readerTrTitle').textContent = s[1] + ' Sûresi';
+        document.getElementById('readerMeta').textContent = s[0] + '. Sure · ' + s[3] + ' Ayet · ' + s[4];
+        document.getElementById('quranPrevSurahBtn').disabled = num === 1;
+        document.getElementById('quranNextSurahBtn').disabled = num === 114;
+        document.getElementById('quranArToggleBtn').classList.toggle('active', quranShowArabic);
+
+        var body = document.getElementById('readerBody');
+        body.innerHTML = '<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">Yükleniyor...</div>';
+        cachedTr = []; cachedAr = [];
+        window.scrollTo(0, 0);
+
+        fetch('https://api.alquran.cloud/v1/surah/' + num + '/editions/tr.diyanet,quran-uthmani')
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (json && Array.isArray(json.data) && json.data.length >= 2) {
+              cachedTr = json.data[0].ayahs.map(function (a) { return a.text; });
+              cachedAr = json.data[1].ayahs.map(function (a) { return a.text; });
+              renderReaderVerses();
+            } else { throw new Error('empty'); }
+          })
+          .catch(function () {
+            if (FALLBACK_VERSES[num]) {
+              cachedTr = FALLBACK_VERSES[num].tr;
+              cachedAr = FALLBACK_VERSES[num].ar;
+              renderReaderVerses();
+              showToast('Çevrimdışı yedek meal gösteriliyor');
+            } else {
+              body.innerHTML = '<div class="card" style="text-align:center;"><p style="font-size:13px; color:var(--muted); margin-bottom:10px;">İnternet bağlantısı olmadığından sure yüklenemedi.</p><button type="button" id="retrySurahBtn" class="btn-primary">Tekrar Dene</button></div>';
+              document.getElementById('retrySurahBtn').addEventListener('click', function () { openSurah(num); });
+            }
+          });
+      }
+
+      // ==============================================
+      // ZİKİRMATİK
+      // ==============================================
+      function saveZikir() {
+        try {
+          localStorage.setItem('nvp_z_phrase_v5', zikirPhrase);
+          localStorage.setItem('nvp_z_target_v5', String(zikirTarget));
+          localStorage.setItem('nvp_z_count_v5', String(zikirCount));
+          localStorage.setItem('nvp_z_sound_v5', zikirSound ? 'on' : 'off');
+        } catch (e) {}
+      }
+
+      function updateZikirUI() {
+        document.getElementById('zikirCount').textContent = zikirCount;
+        document.getElementById('zikirPhraseLabel').textContent = zikirPhrase;
+        document.getElementById('zikirTargetLabel').textContent = zikirTarget > 0 ? 'Hedef: ' + zikirTarget : 'Limitsiz';
+        document.getElementById('zikirSoundBtn').textContent = zikirSound ? 'Ses: Açık' : 'Ses: Kapalı';
+        var circ = 2 * Math.PI * 108;
+        var pct = zikirTarget > 0 ? (zikirCount > 0 && zikirCount % zikirTarget === 0 ? 1 : (zikirCount % zikirTarget) / zikirTarget) : (zikirCount % 100) / 100;
+        document.getElementById('zikirProgressCircle').style.strokeDashoffset = String(circ * (1 - pct));
+
+        var pBtns = document.querySelectorAll('#phrasePills .pill-btn');
+        for (var i = 0; i < pBtns.length; i++) pBtns[i].classList.toggle('active', pBtns[i].getAttribute('data-phrase') === zikirPhrase);
+        var tBtns = document.querySelectorAll('#targetPills .pill-btn');
+        for (var j = 0; j < tBtns.length; j++) tBtns[j].classList.toggle('active', Number(tBtns[j].getAttribute('data-target')) === zikirTarget);
+      }
+
+      // ==============================================
+      // NOTLAR & LOCATION PICKER
+      // ==============================================
+      function renderNotes() {
+        var cur = NOTES[noteIndex % NOTES.length];
+        document.getElementById('featuredNote').innerHTML =
+          '<article class="note-card highlight"><span class="note-tag">' + cur.type + '</span><p class="note-text">' + cur.text + '</p><div class="note-source">' + cur.source + '</div></article>';
+        document.getElementById('notesList').innerHTML = NOTES.map(function (n) {
+          return '<article class="note-card"><span class="note-tag">' + n.type + '</span><p class="note-text">' + n.text + '</p><div class="note-source">' + n.source + '</div></article>';
+        }).join('');
+      }
+
+      function populateProvinces(filter) {
+        var sel = document.getElementById('provinceSelect');
+        var q = String(filter || '').toLocaleLowerCase('tr-TR').trim();
+        var filtered = PROVINCES.filter(function (p) { return p.name.toLocaleLowerCase('tr-TR').indexOf(q) !== -1; });
+        sel.innerHTML = filtered.map(function (p) { return '<option value="' + p.name + '">' + p.name + '</option>'; }).join('');
+        if (filtered.some(function (p) { return p.name === selectedLoc.province; })) sel.value = selectedLoc.province;
+        populateDistricts(sel.value);
+      }
+
+      function populateDistricts(provName) {
+        var ds = document.getElementById('districtSelect');
+        var prov = PROVINCES.find(function (p) { return p.name === provName; }) || PROVINCES[0];
+        ds.innerHTML = prov.districts.map(function (d) { return '<option value="' + d + '">' + d + '</option>'; }).join('');
+        if (prov.name === selectedLoc.province && prov.districts.indexOf(selectedLoc.district) !== -1) ds.value = selectedLoc.district;
+      }
+
+      // ==============================================
+      // INIT
+      // ==============================================
+      function init() {
+        // 5 Bottom Tabs
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].addEventListener('click', function () {
+            switchTab(this.getAttribute('data-tab'));
+          });
+        }
+
+        // Theme Toggle
+        function applyTheme(t) {
+          document.documentElement.setAttribute('data-theme', t);
+          try { localStorage.setItem('nvp_theme_v5', t); } catch (e) {}
+          document.getElementById('sunIcon').style.display = t === 'dark' ? 'block' : 'none';
+          document.getElementById('moonIcon').style.display = t === 'light' ? 'block' : 'none';
+        }
+        applyTheme(localStorage.getItem('nvp_theme_v5') || 'dark');
+        document.getElementById('themeBtn').addEventListener('click', function () {
+          applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark');
+        });
+
+        // Location Modal
+        var modal = document.getElementById('locationModal');
+        document.getElementById('openLocationBtn').addEventListener('click', function () {
+          document.getElementById('provinceSearch').value = '';
+          populateProvinces('');
+          modal.classList.add('open');
+        });
+        document.getElementById('closeLocationBtn').addEventListener('click', function () { modal.classList.remove('open'); });
+        document.getElementById('closeLocCancelBtn').addEventListener('click', function () { modal.classList.remove('open'); });
+        modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('open'); });
+        document.getElementById('provinceSearch').addEventListener('input', function () { populateProvinces(this.value); });
+        document.getElementById('provinceSelect').addEventListener('change', function () { populateDistricts(this.value); });
+        document.getElementById('saveLocationBtn').addEventListener('click', function () {
+          var pName = document.getElementById('provinceSelect').value;
+          var dName = document.getElementById('districtSelect').value;
+          var prov = PROVINCES.find(function (p) { return p.name === pName; });
+          if (!prov) return;
+          var next = { province: prov.name, district: dName || prov.districts[0], lat: prov.lat, lng: prov.lng };
+          try { localStorage.setItem('nvp_loc_v5', JSON.stringify(next)); } catch (e) {}
+          modal.classList.remove('open');
+          applyLocation(next);
+          showToast(next.district + ', ' + next.province + ' seçildi');
+        });
+
+        // Reminder controls
+        document.getElementById('reminderBar').addEventListener('click', function () {
+          document.getElementById('reminderPanel').classList.toggle('open');
+        });
+        var lPills = document.querySelectorAll('#leadTimePills .pill-btn');
+        for (var k = 0; k < lPills.length; k++) {
+          lPills[k].addEventListener('click', function () {
+            reminderLead = Number(this.getAttribute('data-lead')) || 10;
+            try { localStorage.setItem('nvp_lead_v5', String(reminderLead)); } catch (e) {}
+            updateReminderUI();
+            showToast('Hatırlatma ' + reminderLead + ' dk kala ayarlandı');
+          });
+        }
+        document.getElementById('notifPermBtn').addEventListener('click', function () {
+          if (typeof Notification === 'undefined') { showToast('Bildirim API desteklenmiyor'); return; }
+          Notification.requestPermission().then(function (perm) {
+            showToast(perm === 'granted' ? 'Bildirim izni verildi' : 'Bildirim izni verilmedi');
+          }).catch(function () { showToast('Bildirim izni alınamadı'); });
+        });
+        document.getElementById('testNotifBtn').addEventListener('click', function () {
+          sendNotification('Test Bildirimi', 'Öğle vaktine ' + reminderLead + ' dk kaldı (' + timings.Dhuhr + ').');
+        });
+        document.getElementById('refreshTimesBtn').addEventListener('click', function () {
+          applyLocation(selectedLoc);
+          showToast('Vakitler yenileniyor...');
+        });
+
+        // Qibla controls
+        document.getElementById('enableCompassBtn').addEventListener('click', startCompassSensor);
+        var slider = document.getElementById('qiblaSlider');
+        slider.addEventListener('input', function () { deviceHeading = Number(this.value); updateQiblaUI(); });
+        document.getElementById('alignQiblaBtn').addEventListener('click', function () {
+          deviceHeading = qiblaBearing;
+          slider.value = String(qiblaBearing);
+          updateQiblaUI();
+          showToast('Kıbleye hizalandı (' + qiblaBearing + '° ' + getCardinalTR(qiblaBearing) + ')');
+        });
+
+        // Quran controls
+        document.getElementById('quranSearchInput').addEventListener('input', function () { renderSurahList(this.value); });
+        document.getElementById('quranResumeCard').addEventListener('click', function () { if (lastReadSurah >= 1) openSurah(lastReadSurah); });
+        document.getElementById('quranBackBtn').addEventListener('click', function () {
+          document.getElementById('quranReaderView').style.display = 'none';
+          document.getElementById('quranListView').style.display = 'block';
+          updateQuranResume();
+        });
+        document.getElementById('quranArToggleBtn').addEventListener('click', function () {
+          quranShowArabic = !quranShowArabic;
+          try { localStorage.setItem('nvp_q_ar_v5', quranShowArabic ? '1' : '0'); } catch (e) {}
+          this.classList.toggle('active', quranShowArabic);
+          renderReaderVerses();
+        });
+        document.getElementById('quranFontMinusBtn').addEventListener('click', function () {
+          quranFontSize = Math.max(13, quranFontSize - 2);
+          try { localStorage.setItem('nvp_q_fs_v5', String(quranFontSize)); } catch (e) {}
+          renderReaderVerses();
+        });
+        document.getElementById('quranFontPlusBtn').addEventListener('click', function () {
+          quranFontSize = Math.min(26, quranFontSize + 2);
+          try { localStorage.setItem('nvp_q_fs_v5', String(quranFontSize)); } catch (e) {}
+          renderReaderVerses();
+        });
+        document.getElementById('quranPrevSurahBtn').addEventListener('click', function () { if (currentSurahNum > 1) openSurah(currentSurahNum - 1); });
+        document.getElementById('quranNextSurahBtn').addEventListener('click', function () { if (currentSurahNum < 114) openSurah(currentSurahNum + 1); });
+
+        // Zikirmatik controls
+        document.getElementById('zikirTapBtn').addEventListener('click', function () {
+          zikirCount += 1;
+          if (zikirSound) playChime(520, 0.06, 0.04);
+          if (navigator.vibrate) navigator.vibrate(25);
+          if (zikirTarget > 0 && zikirCount % zikirTarget === 0) {
+            if (zikirSound) playChime(880, 0.25, 0.08);
+            if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+            showToast('Maşallah! ' + zikirCount + ' zikir tamamlandı.');
+          }
+          saveZikir(); updateZikirUI();
+        });
+        var pBtns = document.querySelectorAll('#phrasePills .pill-btn');
+        for (var m = 0; m < pBtns.length; m++) {
+          pBtns[m].addEventListener('click', function () { zikirPhrase = this.getAttribute('data-phrase'); saveZikir(); updateZikirUI(); });
+        }
+        var tBtns = document.querySelectorAll('#targetPills .pill-btn');
+        for (var n = 0; n < tBtns.length; n++) {
+          tBtns[n].addEventListener('click', function () { zikirTarget = Number(this.getAttribute('data-target')); saveZikir(); updateZikirUI(); });
+        }
+        document.getElementById('zikirSoundBtn').addEventListener('click', function () { zikirSound = !zikirSound; saveZikir(); updateZikirUI(); });
+        document.getElementById('zikirResetBtn').addEventListener('click', function () { zikirCount = 0; saveZikir(); updateZikirUI(); showToast('Sayaç sıfırlandı'); });
+
+        // Notes controls
+        document.getElementById('prevNoteBtn').addEventListener('click', function () {
+          noteIndex = (noteIndex - 1 + NOTES.length) % NOTES.length;
+          renderNotes();
+        });
+        document.getElementById('nextNoteBtn').addEventListener('click', function () {
+          noteIndex = (noteIndex + 1) % NOTES.length;
+          renderNotes();
+        });
+
+        // First render (immediate)
+        updateDates();
+        updateReminderUI();
+        updateZikirUI();
+        renderNotes();
+        updateQuranResume();
+        renderSurahList('');
+        applyLocation(selectedLoc);
+        setInterval(updateCountdown, 1000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
